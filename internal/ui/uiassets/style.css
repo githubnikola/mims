@@ -1,0 +1,76 @@
+:root {
+  --bg: #f5f2ea;
+  --panel: #fffaf1;
+  --line: #dfd6c7;
+  --text: #222;
+  --muted: #686256;
+  --accent: #1f6e63;
+}
+body {
+  margin: 0;
+  font-family: "Georgia", "Times New Roman", serif;
+  background: radial-gradient(circle at 15% 10%, #fff9ef, var(--bg));
+  color: var(--text);
+}
+.app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+}
+.panel {
+  padding: 1rem;
+  border-right: 1px solid var(--line);
+}
+.main { border-right: none; }
+h2 { margin: 0 0 0.75rem 0; font-size: 1.1rem; }
+.peer {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0.6rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.peer small { color: var(--muted); display: block; }
+.messages {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  min-height: 65vh;
+  max-height: 65vh;
+  overflow: auto;
+  padding: 0.75rem;
+}
+.msg {
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--line);
+}
+.msg .meta { color: var(--muted); font-size: 0.8rem; }
+.composer {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: 180px 1fr 1fr 90px;
+  gap: 0.5rem;
+}
+input, button {
+  padding: 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+}
+.status { margin-top: 0.5rem; color: var(--muted); min-height: 1.2rem; }
+.file-btn {
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .panel { border-right: none; border-bottom: 1px solid var(--line); }
+  .composer { grid-template-columns: 1fr; }
+  .messages { min-height: 45vh; max-height: 45vh; }
+}

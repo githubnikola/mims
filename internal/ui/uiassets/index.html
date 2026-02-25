@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIMS</title>
+  <link rel="stylesheet" href="/uiassets/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="panel peers">
+      <h2>Peers</h2>
+      <div id="peers"></div>
+    </aside>
+    <main class="panel main">
+      <h2 id="title">Conversation</h2>
+      <div id="messages" class="messages"></div>
+      <div class="composer">
+        <input id="toUser" placeholder="peer username" />
+        <input id="text" placeholder="message" />
+        <input id="filePath" placeholder="/path/to/file" />
+        <button id="sendBtn">Send</button>
+      </div>
+      <div id="status" class="status"></div>
+    </main>
+  </div>
+  <script src="/uiassets/app.js"></script>
+</body>
+</html>
