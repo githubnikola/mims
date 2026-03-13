@@ -321,11 +321,49 @@ func runDefault(args []string) error {
 		if err := api.SendMessage(ctx, nil, identity, cfg.User, target, *msg); err != nil {
 			return err
 		}
+		st, err := store.New(dataDir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "warning: sent message but failed to open local store:", err)
+		} else {
+			rec := store.MessageRecord{
+				Kind:            "message",
+				From:            cfg.User,
+				To:              target.User,
+				TS:              time.Now().Unix(),
+				Text:            *msg,
+				FromFingerprint: identity.Fingerprint,
+			}
+			if err := st.Append(rec); err != nil {
+				fmt.Fprintln(os.Stderr, "warning: sent message but failed to save local history:", err)
+			}
+		}
 		fmt.Println("message sent")
 	}
 	if *filePath != "" {
 		if err := api.SendFile(ctx, nil, identity, cfg.User, target, *filePath); err != nil {
 			return err
+		}
+		st, err := store.New(dataDir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "warning: sent file but failed to open local store:", err)
+		} else {
+			size := int64(0)
+			if info, statErr := os.Stat(*filePath); statErr == nil {
+				size = info.Size()
+			}
+			rec := store.MessageRecord{
+				Kind:            "file",
+				From:            cfg.User,
+				To:              target.User,
+				TS:              time.Now().Unix(),
+				FilePath:        *filePath,
+				FileName:        filepath.Base(*filePath),
+				FileSize:        size,
+				FromFingerprint: identity.Fingerprint,
+			}
+			if err := st.Append(rec); err != nil {
+				fmt.Fprintln(os.Stderr, "warning: sent file but failed to save local history:", err)
+			}
 		}
 		fmt.Println("file sent")
 	}

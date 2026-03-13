@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -187,11 +189,39 @@ func (s *Server) handleSend(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadGateway, map[string]any{"error": err.Error()})
 			return
 		}
+		rec := store.MessageRecord{
+			Kind:            "message",
+			From:            s.User,
+			To:              target.User,
+			TS:              time.Now().Unix(),
+			Text:            req.Text,
+			FromFingerprint: s.Identity.Fingerprint,
+		}
+		if err := s.Store.Append(rec); err != nil {
+			log.Printf("ui send warning: message delivered but local save failed err=%v", err)
+		}
 	}
 	if req.FilePath != "" {
 		if err := api.SendFile(ctx, nil, s.Identity, s.User, target, req.FilePath); err != nil {
 			writeJSON(w, http.StatusBadGateway, map[string]any{"error": err.Error()})
 			return
+		}
+		size := int64(0)
+		if info, err := os.Stat(req.FilePath); err == nil {
+			size = info.Size()
+		}
+		rec := store.MessageRecord{
+			Kind:            "file",
+			From:            s.User,
+			To:              target.User,
+			TS:              time.Now().Unix(),
+			FilePath:        req.FilePath,
+			FileName:        filepath.Base(req.FilePath),
+			FileSize:        size,
+			FromFingerprint: s.Identity.Fingerprint,
+		}
+		if err := s.Store.Append(rec); err != nil {
+			log.Printf("ui send warning: file delivered but local save failed err=%v", err)
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
